@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voice Box</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a toy for a kid, loud and cheerful
+   IDEA a chunky plastic voice-changer toy with a speaker grille and big press buttons
+   PICTURE the speaker grille, a field of dots that lights up with his voice in the chosen character's colour
+   COLOUR sunny yellow ground, tomato-red toy body, near-black grille, one colour per character
+   TYPE Lilita One + Nunito
+   LAYOUT wide: toy body left, character buttons right; narrow: title, grille, controls, characters */
+:root{color-scheme:light;--bg:#ffd23f;--ink:#1d1a2b;--body:#ff5a36;--bodyd:#c9361a;--grille:#1d1a2b;--card:#fff7d6;--vc:#ffb067}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:600 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.app{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,36px) max(16px,4vw);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(18px,2.5vw,32px);align-items:start}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px}
+h1{font:400 clamp(42px,6vw,64px)/1 'Lilita One',Impact,sans-serif;margin:0;letter-spacing:-.01em}
+h2{font:400 28px/1.1 'Lilita One',Impact,sans-serif;margin:0 0 12px}
+.mic{margin:0;font-weight:800;font-size:15px;display:flex;align-items:center;gap:8px;background:var(--card);border:3px solid var(--ink);border-radius:99px;padding:6px 14px 6px 10px}
+.mic i{width:12px;height:12px;border-radius:50%;background:#a89c74;flex:none}
+.mic.on i{background:#12b07c;box-shadow:0 0 0 3px #12b07c44}
+.dev{background:var(--body);border-radius:36px;padding:clamp(14px,2.2vw,24px);box-shadow:inset 0 -10px 0 var(--bodyd),inset 0 5px 0 #ff8e72,0 6px 0 var(--ink);border:3px solid var(--ink);display:grid;gap:20px}
+.grille{position:relative;background:var(--grille);border-radius:24px;height:clamp(230px,32vw,340px);box-shadow:inset 0 6px 0 #000;overflow:hidden}
+.grille canvas{position:absolute;inset:0;width:100%;height:100%}
+.strip{position:absolute;left:18px;right:18px;top:10px;display:flex;justify-content:space-between;gap:12px;color:#fff;font-weight:800;font-size:15px;white-space:nowrap}
+.strip b{color:var(--vc);font:400 20px/1.2 'Lilita One',Impact,sans-serif;overflow:hidden;text-overflow:ellipsis}
+.strip span{font-variant-numeric:tabular-nums;opacity:.85}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+.go{display:flex;align-items:center;gap:16px}
+.big{width:100px;height:100px;flex:none;border-radius:50%;border:3px solid var(--ink);background:var(--card);box-shadow:0 8px 0 var(--ink);display:grid;place-items:center;transition:transform .08s,box-shadow .08s}
+.big:active{transform:translateY(6px);box-shadow:0 2px 0 var(--ink)}
+.big b{width:44px;height:44px;border-radius:50%;background:#e8202a;transition:border-radius .15s,width .15s,height .15s}
+.big.on b,.big.play b{border-radius:8px;width:36px;height:36px}
+.big.on{animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 8px 0 var(--ink),0 0 0 12px #ffffff55}}
+.go strong{display:block;font:400 30px/1.05 'Lilita One',Impact,sans-serif;color:#fff;text-shadow:0 2px 0 var(--bodyd)}
+.go small{display:block;color:#fff;font-weight:800;font-size:15px;max-width:16em}
+.side{display:flex;flex-wrap:wrap;gap:10px}
+.seg{display:flex;background:var(--card);border:3px solid var(--ink);border-radius:99px;padding:3px}
+.seg button,.pill{border:0;background:none;border-radius:99px;min-height:44px;padding:0 16px;font-weight:800;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.pill{background:var(--card);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink)}
+.pill:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.pill:disabled{opacity:.45;cursor:default;transform:none;box-shadow:0 4px 0 var(--ink)}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 20px;background:#0002;border-radius:20px;padding:12px 16px}
+.sl label{display:grid;gap:2px;color:#fff;font-weight:800;font-size:15px}
+.sl label span{display:flex;justify-content:space-between}
+.sl output{font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:none;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:99px;background:var(--card);border:2px solid var(--ink)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-11px;border-radius:50%;background:var(--ink);border:4px solid var(--card)}
+input[type=range]::-moz-range-track{height:12px;border-radius:99px;background:var(--card);border:2px solid var(--ink)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--ink);border:4px solid var(--card)}
+.voices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.v{display:flex;align-items:center;gap:12px;text-align:left;padding:8px 12px 8px 8px;border:3px solid var(--ink);border-radius:22px;background:var(--card);min-height:80px;box-shadow:0 5px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+.v:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.v[aria-pressed=true]{background:var(--c);transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
+.v svg{width:58px;height:58px;flex:none}
+.v strong{display:block;font:400 21px/1.1 'Lilita One',Impact,sans-serif}
+.v small{display:block;font-size:14px;line-height:1.3}
+.tip{grid-column:1/-1;margin:0;background:var(--card);border:3px solid var(--ink);border-radius:18px;padding:12px 16px;font-weight:800}
+.tip.err{background:#ffe1dc;border-color:#b3121b;color:#7a0b10}
+.tip:empty{display:none}
+.note{grid-column:1/-1;margin:0;font-size:14px;opacity:.8}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:440px){.sl{grid-template-columns:minmax(0,1fr)}.v{padding:6px 8px 6px 6px;gap:8px}.v svg{width:46px;height:46px}.v small{display:none}.go strong{font-size:26px}.big{width:88px;height:88px}}
+@media(prefers-reduced-motion:reduce){.big.on{animation:none}*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="app">
+  <header>
+    <h1>Voice Box</h1>
+    <p class="mic" id="mic"><i></i><span id="micl">Mic is off until you tap the red button</span></p>
+  </header>
+
+  <section class="dev" aria-label="Voice changer">
+    <div class="grille">
+      <canvas id="cv" aria-hidden="true"></canvas>
+      <div class="strip"><b id="vname">Chipmunk</b><span id="clock">Ready</span></div>
+    </div>
+    <div class="ctl">
+      <div class="go">
+        <button class="big" id="rec" aria-label="Record"><b></b></button>
+        <div><strong id="recl">Record</strong><small id="recs">Tap, talk, then tap again</small></div>
+      </div>
+      <div class="side">
+        <div class="seg" role="group" aria-label="Mode">
+          <button id="m-rec" aria-pressed="true">Record &amp; play</button>
+          <button id="m-live" aria-pressed="false">Live</button>
+        </div>
+        <button class="pill" id="again" disabled>Play again</button>
+      </div>
+    </div>
+    <div class="sl">
+      <label for="pitch"><span>Pitch tweak <output id="pitchv">0</output></span><input type="range" id="pitch" min="-6" max="6" step="1" value="0"></label>
+      <label for="vol"><span>Volume <output id="volv">90%</output></span><input type="range" id="vol" min="0" max="150" step="5" value="90"></label>
+    </div>
+  </section>
+
+  <section aria-labelledby="pick">
+    <h2 id="pick">Pick a voice</h2>
+    <div class="voices" id="voices"></div>
+  </section>
+
+  <p class="tip" id="tip" role="status"></p>
+  <p class="note">Works best with a headset. Nothing is uploaded or saved. The sound stays on this device and is gone when the page closes.</p>
+</main>
+
+<script>
+{
+const ICON={
+  me:'<circle cx="28" cy="30" r="21" fill="#ffcf9e" stroke="#1d1a2b" stroke-width="2.5"/><path d="M7.5 26C9 13 18 8 28 8s19 5 20.5 18c-6-5-12-6.5-20.5-6.5S13.5 21 7.5 26z" fill="#5b3a1e"/><circle cx="21" cy="30" r="2.8" fill="#1d1a2b"/><circle cx="35" cy="30" r="2.8" fill="#1d1a2b"/><path d="M20 38q8 7 16 0" stroke="#1d1a2b" stroke-width="3" fill="none" stroke-linecap="round"/>',
+  chip:'<circle cx="13" cy="14" r="8" fill="#a0612b" stroke="#1d1a2b" stroke-width="2.5"/><circle cx="43" cy="14" r="8" fill="#a0612b" stroke="#1d1a2b" stroke-width="2.5"/><circle cx="28" cy="31" r="20" fill="#b8733a" stroke="#1d1a2b" stroke-width="2.5"/><ellipse cx="28" cy="39" rx="14" ry="10" fill="#f6dcc0"/><circle cx="20.5" cy="27" r="3.4" fill="#1d1a2b"/><circle cx="35.5" cy="27" r="3.4" fill="#1d1a2b"/><circle cx="21.6" cy="26" r="1" fill="#fff"/><circle cx="36.6" cy="26" r="1" fill="#fff"/><circle cx="28" cy="34" r="2.6" fill="#1d1a2b"/><rect x="24.5" y="38" width="7" height="7" rx="1" fill="#fff" stroke="#1d1a2b" stroke-width="1.5"/><path d="M28 38v7" stroke="#1d1a2b" stroke-width="1.5"/>',
+  giant:'<rect x="9" y="6" width="38" height="46" rx="13" fill="#7cc06b" stroke="#1d1a2b" stroke-width="2.5"/><rect x="14" y="20" width="28" height="5" rx="2.5" fill="#1d1a2b"/><circle cx="21" cy="30" r="2.8" fill="#1d1a2b"/><circle cx="35" cy="30" r="2.8" fill="#1d1a2b"/><path d="M17 42h22" stroke="#1d1a2b" stroke-width="3.5" stroke-linecap="round"/><rect x="31" y="38.5" width="5" height="5" rx="1" fill="#fff" stroke="#1d1a2b" stroke-width="1.5"/>',
+  robot:'<path d="M28 13V6" stroke="#1d1a2b" stroke-width="3"/><circle cx="28" cy="5.5" r="3.5" fill="#ff5a36" stroke="#1d1a2b" stroke-width="2"/><rect x="9" y="13" width="38" height="36" rx="7" fill="#b9c3cf" stroke="#1d1a2b" stroke-width="2.5"/><rect x="16" y="21" width="9" height="9" rx="2" fill="#3ef0b8" stroke="#1d1a2b" stroke-width="2"/><rect x="31" y="21" width="9" height="9" rx="2" fill="#3ef0b8" stroke="#1d1a2b" stroke-width="2"/><rect x="16" y="36" width="24" height="7" rx="2" fill="#1d1a2b"/><path d="M22 36v7M28 36v7M34 36v7" stroke="#b9c3cf" stroke-width="1.5"/>',
+  alien:'<path d="M19 13 13 4M37 13l6-9" stroke="#1d1a2b" stroke-width="2.5" stroke-linecap="round"/><circle cx="13" cy="4.5" r="3" fill="#8be04e" stroke="#1d1a2b" stroke-width="2"/><circle cx="43" cy="4.5" r="3" fill="#8be04e" stroke="#1d1a2b" stroke-width="2"/><path d="M28 9c13 0 20 9 20 19 0 13-11 25-20 25S8 41 8 28C8 18 15 9 28 9z" fill="#8be04e" stroke="#1d1a2b" stroke-width="2.5"/><ellipse cx="19.5" cy="30" rx="5.5" ry="9" transform="rotate(-28 19.5 30)" fill="#1d1a2b"/><ellipse cx="36.5" cy="30" rx="5.5" ry="9" transform="rotate(28 36.5 30)" fill="#1d1a2b"/><path d="M24 44q4 2 8 0" stroke="#1d1a2b" stroke-width="2.5" fill="none" stroke-linecap="round"/>',
+  monster:'<path d="M8 52V24C8 13 17 6 28 6s20 7 20 18v28l-5-5-5 5-5-5-5 5-5-5-5 5-5-5z" fill="#9a6cff" stroke="#1d1a2b" stroke-width="2.5" stroke-linejoin="round"/><circle cx="28" cy="23" r="10" fill="#fff" stroke="#1d1a2b" stroke-width="2.5"/><circle cx="29" cy="24" r="4.5" fill="#1d1a2b"/><path d="M15 36q13 9 26 0" fill="#1d1a2b"/><path d="M19 37.5l2.5 5 2.5-4M32 38.5l2.5 4 2.5-5" fill="#fff"/>',
+  cave:'<path d="M4 52V30a24 24 0 0 1 48 0v22z" fill="#6a6280" stroke="#1d1a2b" stroke-width="2.5"/><path d="M14 52V33a14 14 0 0 1 28 0v19z" fill="#1d1a2b"/><path d="M24 42a5 5 0 0 1 8 0M20 38a10 10 0 0 1 16 0M16.5 34a15 15 0 0 1 23 0" stroke="#ffd23f" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M14 18l3 5 3-6M36 17l3 6 3-5" fill="#4b4560"/>',
+  radio:'<rect x="34" y="2" width="5" height="16" rx="2" fill="#1d1a2b"/><rect x="13" y="14" width="30" height="40" rx="7" fill="#3a3a4c" stroke="#1d1a2b" stroke-width="2.5"/><path d="M19 22h18M19 26.5h18M19 31h18" stroke="#8a8aa0" stroke-width="2.5" stroke-linecap="round"/><rect x="18" y="36" width="20" height="8" rx="2" fill="#3ef0b8"/><circle cx="28" cy="49" r="2.8" fill="#ff5a36"/>'
+};
+const V=[
+  {id:'me',name:'Me',d:'Your normal voice',c:'#ffffff',r:1},
+  {id:'chip',name:'Chipmunk',d:'Tiny and squeaky',c:'#ffb067',r:1.75},
+  {id:'giant',name:'Giant',d:'Big and booming',c:'#9be38a',r:.62,low:1},
+  {id:'robot',name:'Robot',d:'Beep boop, made of metal',c:'#8fd3ff',r:1,ring:55,comb:1},
+  {id:'alien',name:'Alien',d:'Wobbly space voice',c:'#d2ff6b',r:1.35,wob:.09,wobHz:7},
+  {id:'monster',name:'Monster',d:'Deep, growly, gross',c:'#c8a6ff',r:.5,drive:5},
+  {id:'cave',name:'Cave echo',d:'Echo… echo… echo…',c:'#ff9ecf',r:1,echo:1},
+  {id:'radio',name:'Walkie-talkie',d:'Crackly. Over and out.',c:'#3ef0b8',r:1,radio:1}
+];
+const $=id=>document.getElementById(id);
+const MAXREC=30;
+let ctx=null,stream,mic,sh,master,comp,outAn,micAn,recSP,mute;
+let fxNodes=[],oscs=[],P={r:1.75,wob:0,wobHz:6};
+let voice=V[1],semis=0,vol=.9,mode='rec',state='idle',chunks=[],clip=null,player=null,recStart=0,playEnd=0;
+
+$('voices').innerHTML=V.map(v=>`<button class="v" data-id="${v.id}" aria-pressed="${v===voice}" style="--c:${v.c}"><svg viewBox="0 0 56 56" aria-hidden="true">${ICON[v.id]}</svg><span><strong>${v.name}</strong><small>${v.d}</small></span></button>`).join('');
+
+function tip(msg,err){const t=$('tip');t.textContent=msg||'';t.className='tip'+(err?' err':'')}
+
+function curve(k){const n=1024,c=new Float32Array(n),d=Math.tanh(k);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=Math.tanh(k*x)/d}return c}
+
+function makeShifter(){
+  const n=ctx.createScriptProcessor(1024,1,1),N=32768,M=N-1,buf=new Float32Array(N),W=Math.round(ctx.sampleRate*.045);
+  let w=0,ph=0,t=0;
+  n.onaudioprocess=e=>{
+    const a=e.inputBuffer.getChannelData(0),o=e.outputBuffer.getChannelData(0),r0=P.r,wb=P.wob,wi=2*Math.PI*P.wobHz/ctx.sampleRate;
+    for(let i=0;i<a.length;i++){
+      buf[w]=a[i];
+      if(r0===1&&!wb){o[i]=a[i];w=(w+1)&M;continue}
+      const r=wb?r0*(1+wb*Math.sin(t+=wi)):r0;
+      ph+=(1-r)/W;ph-=Math.floor(ph);
+      let s=0;
+      for(let k=0;k<2;k++){
+        let f=ph+k*.5;if(f>=1)f-=1;
+        const p=w-(f*W+2),ip=Math.floor(p),fr=p-ip,j=ip&M,g=Math.sin(Math.PI*f);
+        s+=(buf[j]+(buf[(j+1)&M]-buf[j])*fr)*g*g;
+      }
+      o[i]=s;w=(w+1)&M;
+    }
+    if(t>6283)t%=2*Math.PI;
+  };
+  return n;
+}
+
+function rebuild(){
+  if(!ctx)return;
+  try{sh.disconnect()}catch(e){}
+  oscs.forEach(o=>{try{o.stop()}catch(e){}});oscs=[];
+  fxNodes.forEach(n=>{try{n.disconnect()}catch(e){}});fxNodes=[];
+  const v=voice,N=n=>(fxNodes.push(n),n);
+  let last=sh;
+  const chain=n=>{last.connect(n);last=n};
+  const filt=(type,f,q)=>{const b=N(ctx.createBiquadFilter());b.type=type;b.frequency.value=f;if(q)b.Q.value=q;return b};
+  const gain=x=>{const g=N(ctx.createGain());g.gain.value=x;return g};
+  if(v.low){const f=filt('lowshelf',220);f.gain.value=7;chain(f)}
+  if(v.ring){const g=gain(0),o=ctx.createOscillator();o.frequency.value=v.ring;o.connect(g.gain);o.start();oscs.push(o);chain(g);chain(gain(1.7))}
+  if(v.comb||v.echo){
+    const [dt,fb,wet]=v.comb?[.011,.5,.8]:[.3,.42,.65];
+    const d=N(ctx.createDelay(1)),f=gain(fb),wg=gain(wet),m=gain(1);
+    d.delayTime.value=dt;last.connect(m);last.connect(d);d.connect(f);f.connect(d);d.connect(wg);wg.connect(m);last=m;
+  }
+  if(v.drive){const s=N(ctx.createWaveShaper());s.curve=curve(v.drive);s.oversample='2x';chain(s);chain(filt('lowpass',3200));chain(gain(.8))}
+  if(v.radio){chain(filt('highpass',450));chain(filt('lowpass',2800,1.2));const s=N(ctx.createWaveShaper());s.curve=curve(6);chain(s);chain(gain(.6))}
+  last.connect(master);
+}
+
+function setPitch(){P.r=voice.r*2**(semis/12);P.wob=voice.wob||0;P.wobHz=voice.wobHz||6}
+
+async function init(){
+  if(ctx){if(ctx.state!=='running')await ctx.resume();return true}
+  if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    tip('This page has to be opened from an https:// web address to use the microphone.',true);return false;
+  }
+  const AC=window.AudioContext||window.webkitAudioContext;
+  const c=new AC();c.resume();
+  let s;
+  try{s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
+  catch(e){
+    if(e.name!=='NotAllowedError'&&e.name!=='SecurityError'){try{s=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e2){e=e2}}
+    if(!s){
+      c.close();
+      if(e.name==='NotAllowedError'||e.name==='SecurityError')tip('The microphone is blocked. On a Fire tablet go to Settings, Apps & Notifications, Silk Browser, Permissions, and allow Microphone. Then reload this page and tap the red button again.',true);
+      else if(e.name==='NotFoundError')tip('No microphone found. Push the headset plug all the way in, then reload this page.',true);
+      else tip('The microphone could not start ('+e.name+'). Close other apps using the mic and reload.',true);
+      return false;
+    }
+  }
+  ctx=c;stream=s;
+  mic=ctx.createMediaStreamSource(stream);
+  micAn=ctx.createAnalyser();micAn.fftSize=512;micAn.minDecibels=-85;micAn.maxDecibels=-20;mic.connect(micAn);
+  sh=makeShifter();
+  master=ctx.createGain();master.gain.value=vol;
+  comp=ctx.createDynamicsCompressor();comp.threshold.value=-12;comp.ratio.value=12;comp.attack.value=.003;comp.release.value=.2;
+  outAn=ctx.createAnalyser();outAn.fftSize=512;outAn.minDecibels=-85;outAn.maxDecibels=-20;
+  master.connect(comp);comp.connect(outAn);outAn.connect(ctx.destination);
+  recSP=ctx.createScriptProcessor(4096,1,1);mute=ctx.createGain();mute.gain.value=0;
+  mic.connect(recSP);recSP.connect(mute);mute.connect(ctx.destination);
+  recSP.onaudioprocess=e=>{if(state==='rec')chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)))};
+  setPitch();rebuild();
+  const tr=stream.getAudioTracks()[0];
+  $('mic').classList.add('on');$('micl').textContent='Mic: '+(tr&&tr.label?tr.label:'on');
+  if(tr)tr.onended=()=>{$('mic').classList.remove('on');$('micl').textContent='Mic stopped';tip('The microphone stopped. Reload the page to start it again.',true)};
+  tip('');
+  return true;
+}
+
+function startRec(){stopPlay();chunks=[];state='rec';recStart=ctx.currentTime;ui()}
+function stopRec(){
+  state='idle';
+  const len=chunks.reduce((a,c)=>a+c.length,0);
+  if(len<ctx.sampleRate*.4){chunks=[];tip('That was super short. Tap Record, say something, then tap Stop.');ui();return}
+  clip=ctx.createBuffer(1,len,ctx.sampleRate);
+  const d=clip.getChannelData(0);let o=0,pk=0;
+  for(const c of chunks){d.set(c,o);o+=c.length}
+  chunks=[];
+  for(let i=0;i<len;i++){const a=Math.abs(d[i]);if(a>pk)pk=a}
+  if(pk>.01&&pk<.9){const k=Math.min(.9/pk,8);for(let i=0;i<len;i++)d[i]*=k}
+  tip('');play();
+}
+function play(){
+  if(!clip||!ctx)return;
+  stopPlay();
+  const s=ctx.createBufferSource();s.buffer=clip;s.connect(sh);
+  s.onended=()=>{if(player!==s)return;player=null;s.disconnect();setTimeout(()=>{if(!player&&state==='play'){state='idle';ui()}},voice.echo?1300:250)};
+  player=s;state='play';playEnd=ctx.currentTime+clip.duration;s.start();ui();
+}
+function stopPlay(){
+  if(player){const p=player;player=null;p.onended=null;try{p.stop()}catch(e){}p.disconnect()}
+  if(state==='play')state='idle';
+}
+function startLive(){stopPlay();mic.connect(sh);state='live';ui()}
+function stopLive(){try{mic.disconnect(sh)}catch(e){}state='idle';ui()}
+
+async function bigTap(){
+  if(!await init())return;
+  if(mode==='live'){state==='live'?stopLive():startLive();return}
+  if(state==='rec')stopRec();else if(state==='play'){stopPlay();ui()}else startRec();
+}
+
+function setMode(m){
+  if(m===mode)return;
+  if(state==='live')stopLive();
+  if(state==='rec'){chunks=[];state='idle'}
+  stopPlay();mode=m;
+  tip(m==='live'?'Live mode: wear the headset, or the tablet speaker will squeal. You will hear yourself with a tiny delay.':'');
+  ui();
+}
+
+function setVoice(v){
+  voice=v;setPitch();rebuild();
+  document.querySelectorAll('.v').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===v.id));
+  document.documentElement.style.setProperty('--vc',v.c);
+  if(mode==='rec'&&clip&&ctx&&state!=='rec')play();
+  ui();
+}
+
+function ui(){
+  const b=$('rec');let L,S;
+  b.className='big'+(state==='rec'||state==='live'?' on':state==='play'?' play':'');
+  if(mode==='live'){L=state==='live'?'Stop live':'Go live';S=state==='live'?'You are on air. Talk!':'Hear your new voice while you talk'}
+  else if(state==='rec'){L='Stop';S='Recording. Talk now!'}
+  else if(state==='play'){L='Playing';S='Tap to stop'}
+  else{L='Record';S=clip?'Tap a voice to hear it again':'Tap, talk, then tap again'}
+  $('recl').textContent=L;$('recs').textContent=S;b.setAttribute('aria-label',L);
+  $('again').disabled=!clip||mode==='live';
+  $('m-rec').setAttribute('aria-pressed',mode==='rec');$('m-live').setAttribute('aria-pressed',mode==='live');
+  $('vname').textContent=voice.name+(semis?' '+(semis>0?'+':'')+semis:'');
+}
+
+const fmt=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+
+const cv=$('cv'),g=cv.getContext('2d');let CW=0,CH=0;
+const cvRO=new ResizeObserver(()=>{const dpr=Math.min(window.devicePixelRatio||1,2);CW=cv.clientWidth;CH=cv.clientHeight;cv.width=Math.round(CW*dpr);cv.height=Math.round(CH*dpr);g.setTransform(dpr,0,0,dpr,0,0)});
+cvRO.observe(cv);
+const fd=new Uint8Array(256),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let T=0;
+function frame(){
+  requestAnimationFrame(frame);
+  T++;
+  const cl=$('clock');
+  if(state==='rec'){const e=ctx.currentTime-recStart;cl.textContent=fmt(e)+' / '+fmt(MAXREC);if(e>=MAXREC)stopRec()}
+  else if(state==='play')cl.textContent='Playing '+fmt(Math.max(0,playEnd-ctx.currentTime));
+  else if(state==='live')cl.textContent='Live';
+  else cl.textContent=clip?'Clip '+fmt(clip.duration):'Ready';
+  if(!CW)return;
+  const an=state==='rec'?micAn:(state==='play'||state==='live')?outAn:null;
+  if(an)an.getByteFrequencyData(fd);
+  const pitch=CW<500?17:21,rad=pitch*.32,top=44,bot=16;
+  const cols=Math.max(3,Math.floor((CW-20)/pitch)),rows=Math.max(2,Math.floor((CH-top-bot)/pitch));
+  const x0=(CW-(cols-1)*pitch)/2,half=(cols-1)/2,maxBin=an?Math.min(fd.length-1,Math.round(5000/(ctx.sampleRate/512))):0;
+  const vc=voice.c;
+  g.clearRect(0,0,CW,CH);
+  for(let c=0;c<cols;c++){
+    const u=Math.abs(c-half)/Math.max(half,1);
+    let lv;
+    if(an){
+      const b0=Math.round(2*(maxBin/2)**u),b1=Math.max(b0,Math.round(2*(maxBin/2)**Math.min(1,u+1/Math.max(half,1))));
+      let m=0;for(let k=b0;k<=b1;k++)if(fd[k]>m)m=fd[k];
+      lv=(m/255)**1.3;
+    }else{
+      lv=.16+.12*Math.cos(u*3.2)+(calm?0:.07*Math.sin(T*.035+c*.55));
+    }
+    const lit=Math.round(lv*rows);
+    for(let r=0;r<rows;r++){
+      const y=CH-bot-rad-r*pitch,x=x0+c*pitch;
+      g.beginPath();g.arc(x,y,rad,0,7);
+      g.fillStyle=r<lit?(r===lit-1?'#ffffff':vc):'#2f2b42';
+      g.fill();
+    }
+  }
+}
+requestAnimationFrame(frame);
+
+$('rec').addEventListener('click',bigTap);
+$('again').addEventListener('click',async()=>{if(await init())play()});
+$('m-rec').addEventListener('click',()=>setMode('rec'));
+$('m-live').addEventListener('click',()=>setMode('live'));
+$('voices').addEventListener('click',e=>{const b=e.target.closest('.v');if(b)setVoice(V.find(v=>v.id===b.dataset.id))});
+$('pitch').addEventListener('input',e=>{semis=+e.target.value;$('pitchv').textContent=(semis>0?'+':'')+semis;setPitch();ui()});
+$('vol').addEventListener('input',e=>{vol=e.target.value/100;$('volv').textContent=e.target.value+'%';if(master)master.gain.value=vol});
+document.documentElement.style.setProperty('--vc',voice.c);
+ui();
+}
+</script>
+</body>
+</html>
